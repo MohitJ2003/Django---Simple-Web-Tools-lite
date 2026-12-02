@@ -1,12 +1,19 @@
 from django.contrib.auth.models import User
 from django.db import models
-from django.db import models
 from django.core.validators import RegexValidator
 
 
 class DailyNote(models.Model):
 
     id = models.BigAutoField(primary_key=True)
+
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="daily_notes",
+        null=True,
+        blank=True,
+    )
 
     note_date = models.DateField(
         db_index=True
@@ -54,11 +61,12 @@ class DailyNote(models.Model):
 
         constraints = [
             models.UniqueConstraint(
-                fields=["note_date", "color"],
-                name="unique_note_color_per_date"
+                fields=["user", "note_date", "color"],
+                name="unique_note_color_per_user_date",
             )
         ]
 
     def __str__(self):
         return f"{self.note_date} - {self.title or self.note_text[:40]}"
+
 

@@ -252,6 +252,10 @@
             <form action="{% url 'daily_notes_monthly' %}" method="get">
                 <button type="submit">Home 🛖</button>
             </form>
+            <form action="{% url 'logout' %}" method="post">
+                {% csrf_token %}
+                <button type="submit">Log out ({{ request.user.username }})</button>
+            </form>
         </div>
         <h4 id="calendar-year"></h4>
         <p class="save-status" id="save-status" aria-live="polite">

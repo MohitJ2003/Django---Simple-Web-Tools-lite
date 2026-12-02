@@ -3,6 +3,8 @@ from django.views.generic import RedirectView
 from . import views
 urlpatterns = [
 
+    path('accounts/', views.auth_page, name='auth_page'),
+    path('accounts/logout/', views.logout_view, name='logout'),
     path('', RedirectView.as_view(pattern_name='daily_notes_monthly', permanent=False)),
     path('project1/', RedirectView.as_view(pattern_name='daily_notes_monthly', permanent=False)),
     path('project1/daily-notes-monthly/', views.daily_notes_Monthly, name='daily_notes_monthly'),

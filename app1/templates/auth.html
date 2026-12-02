@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sign in or create an account</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            min-height: 100vh;
+            margin: 0;
+            padding: 1.5rem;
+            display: grid;
+            place-items: center;
+            background: #f3f5f9;
+            color: #172033;
+            font: 16px/1.5 Arial, sans-serif;
+        }
+        .auth-card {
+            width: min(100%, 28rem);
+            padding: clamp(1.25rem, 5vw, 2rem);
+            border: 1px solid #e1e5ed;
+            border-radius: 1rem;
+            background: white;
+            box-shadow: 0 1rem 2.5rem rgb(20 35 65 / 10%);
+        }
+        h1 { margin: 0 0 .35rem; font-size: 1.6rem; }
+        .intro { margin: 0 0 1.25rem; color: #5d6678; }
+        .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-bottom: 1.25rem; }
+        .tabs button, .submit-button {
+            padding: .7rem 1rem;
+            border: 1px solid #cbd2df;
+            border-radius: .5rem;
+            background: white;
+            color: inherit;
+            font: inherit;
+            cursor: pointer;
+        }
+        .tabs button[aria-selected="true"], .submit-button {
+            border-color: #245cce;
+            background: #245cce;
+            color: white;
+        }
+        .field { margin: .9rem 0; }
+        label { display: block; margin-bottom: .3rem; font-weight: 600; }
+        input {
+            width: 100%;
+            padding: .7rem;
+            border: 1px solid #b9c1cf;
+            border-radius: .4rem;
+            font: inherit;
+        }
+        input:focus { outline: 2px solid #84a9f4; outline-offset: 1px; }
+        .help, .errorlist { color: #5d6678; font-size: .875rem; }
+        .errorlist { margin: .25rem 0 0; padding-left: 1.25rem; color: #b42318; }
+        .submit-button { width: 100%; margin-top: .5rem; font-weight: 700; }
+        [hidden] { display: none !important; }
+    </style>
+</head>
+<body>
+    <main class="auth-card">
+        <h1>Your personal calendar</h1>
+        <p class="intro">Sign in or create an account to keep your notes private.</p>
+
+        <div class="tabs" role="tablist" aria-label="Account options">
+            <button type="button" id="login-tab" role="tab" aria-controls="login-panel"
+                    aria-selected="{% if active_form == 'login' %}true{% else %}false{% endif %}">
+                Log in
+            </button>
+            <button type="button" id="signup-tab" role="tab" aria-controls="signup-panel"
+                    aria-selected="{% if active_form == 'signup' %}true{% else %}false{% endif %}">
+                Sign up
+            </button>
+        </div>
+
+        <section id="login-panel" role="tabpanel" aria-labelledby="login-tab"
+                 {% if active_form != 'login' %}hidden{% endif %}>
+            <form method="post" action="{% url 'auth_page' %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="login">
+                <input type="hidden" name="next" value="{{ next }}">
+                {{ login_form.non_field_errors }}
+                {% for field in login_form %}
+                    <div class="field">
+                        {{ field.label_tag }}
+                        {{ field }}
+                        {{ field.errors }}
+                    </div>
+                {% endfor %}
+                <button class="submit-button" type="submit">Log in</button>
+            </form>
+        </section>
+
+        <section id="signup-panel" role="tabpanel" aria-labelledby="signup-tab"
+                 {% if active_form != 'signup' %}hidden{% endif %}>
+            <form method="post" action="{% url 'auth_page' %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="signup">
+                <input type="hidden" name="next" value="{{ next }}">
+                {{ signup_form.non_field_errors }}
+                {% for field in signup_form %}
+                    <div class="field">
+                        {{ field.label_tag }}
+                        {{ field }}
+                        {% if field.help_text %}<div class="help">{{ field.help_text }}</div>{% endif %}
+                        {{ field.errors }}
+                    </div>
+                {% endfor %}
+                <button class="submit-button" type="submit">Create account</button>
+            </form>
+        </section>
+    </main>
+    <script>
+        const tabs = [
+            { button: document.getElementById("login-tab"), panel: document.getElementById("login-panel") },
+            { button: document.getElementById("signup-tab"), panel: document.getElementById("signup-panel") }
+        ];
+        tabs.forEach(({ button, panel }) => {
+            button.addEventListener("click", () => {
+                tabs.forEach((tab) => {
+                    const selected = tab.button === button;
+                    tab.button.setAttribute("aria-selected", String(selected));
+                    tab.panel.hidden = !selected;
+                });
+            });
+        });
+    </script>
+</body>
+</html>
